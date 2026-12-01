@@ -25,10 +25,12 @@ from tqdm import tqdm
               help='Skip OAuth authentication and use unauthenticated requests. Schemes requiring authentication will be skipped.')
 @click.option('--resume', '-r', is_flag=True,
               help='Resume from where it stopped, skipping already downloaded schemes')
+@click.option('--force', '-f', is_flag=True,
+              help='Force BLAST database creation even if some schemes were skipped')
 @click.option('--threads', '-t', default=1, show_default=True,
               help='Number of parallel threads for downloading schemes, max: 4 to avoid too many simultaneous requests')
 def update(input: str, directory: str, blast_directory: str, verbose: bool, no_auth: bool,
-           resume: bool, threads: int):
+           resume: bool, force: bool, threads: int):
     """
     Update MLST schemes and create BLAST database.
 
@@ -205,7 +207,7 @@ def update(input: str, directory: str, blast_directory: str, verbose: bool, no_a
                 error("\nNo schemes were successfully downloaded. BLAST database creation skipped.")
                 sys.exit(1)
 
-            if not click.confirm(
+            if not force and not click.confirm(
                 "\nAre you sure you want to continue with BLAST database creation "
                 "with the schemes you are registered to and have downloaded? (y/n)",
                 default=False,
